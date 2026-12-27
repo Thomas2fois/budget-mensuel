@@ -49,10 +49,10 @@ PEE.draw=()=>{if(!PEE.on||!box())return;const c=PEE.calc(),n=c.F.some(f=>f.q);
   const h=PEE.pts(5);$('espk').innerHTML=h.length>1?PEE.spark(h):'';
   document.querySelector('.t-pee').classList.toggle('low',c.gain<0);
   if($('m-pee').classList.contains('open'))PEE.paint()};
-/* Disponible global et Courses partagent la première ligne : la taille des montants s'adapte pour toujours tenir */
-PEE.fit=()=>{if(!cur())return;const s=sm(key()),ms=$('ee-m');[['restant',s.net,36,900,'-.045em'],['cr',s.bc-s.tk,24,800,'normal']].forEach(([id,v,mx,wt,ls])=>{
+/* La taille des montants s'adapte pour toujours tenir */
+PEE.fit=()=>{if(!cur())return;const s=sm(key()),ms=$('ee-m');[['restant',s.net,50,900,'-.045em'],['cr',s.bc-s.tk,24,800,'normal']].forEach(([id,v,mx,wt,ls])=>{
   const el=$(id),cs=getComputedStyle(el.parentNode),w=el.parentNode.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(!(w>0))return;
-  ms.style.cssText=`font-size:${mx}px;font-weight:${wt};letter-spacing:${ls}`;ms.textContent=fmt(v);el.style.setProperty('--fs',(mx*Math.min(1,w/(ms.offsetWidth||1))).toFixed(1)+'px')})};
+  ms.style.cssText=`font-size:${mx}px;font-weight:${wt};letter-spacing:${ls}`;ms.textContent=fmt(v);el.style.setProperty('--fs',(mx*Math.min(1,w/((ms.offsetWidth+(id==='cr'?el.previousElementSibling.offsetWidth+16:0))||1))).toFixed(1)+'px')})};
 PEE.t=d=>new Date(d).getTime();
 PEE.pts=y=>{const H=box().hist;if(H.length<2)return H;const e=PEE.t(H[H.length-1].d),from=e-y*365.25*864e5,i=H.findIndex(x=>PEE.t(x.d)>=from);if(i<1)return H;
   const a=H[i-1],b=H[i],k=(from-PEE.t(a.d))/(PEE.t(b.d)-PEE.t(a.d));return[{d:PEE.iso(new Date(from)),v:a.v+(b.v-a.v)*k},...H.slice(i)]};
@@ -157,11 +157,12 @@ PEE.paint=()=>{if(!PEE.on||!box())return;const p=box(),c=PEE.calc(),cl=c.gain<0?
 
 /* ---------- Installation (uniquement pour ce compte) ---------- */
 PEE.mount=()=>{const st=document.createElement('style');st.textContent=`
-.pee-top{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:14px}
-.pee-top .hero{padding:22px 20px;border-radius:28px;display:flex;flex-direction:column}
-.pee-top .big{font-size:var(--fs,30px);letter-spacing:-.045em;line-height:44px;margin:4px 0 0;white-space:nowrap}.pee-top .meter{margin-top:auto}
+.pee-top{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.pee-top .hero{min-height:158px;display:flex;flex-direction:column}
+.pee-top .big{font-size:var(--fs,46px);letter-spacing:-.045em;line-height:1.1;margin:4px 0 0;white-space:nowrap}.pee-top .hero .meter{margin-top:auto}
 #ee-m{position:absolute;visibility:hidden;white-space:nowrap;font-variant-numeric:tabular-nums;pointer-events:none;left:0;top:0}
-.pee-top .t-or{padding:20px 16px;display:flex;flex-direction:column;min-height:140px}.pee-top .t-or .v{font-size:var(--fs,24px);line-height:30px;white-space:nowrap}.pee-top .t-or .meter{margin-top:auto}.pee-top .t-or .sub{white-space:nowrap}
+.pee-top .t-or{padding:16px 24px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:16px}
+.pee-top .t-or .v{margin:0;text-align:right;font-size:var(--fs,24px);line-height:30px;white-space:nowrap}.pee-top .t-or .meter,.pee-top .t-or .sub{grid-column:1/-1}.pee-top .t-or .meter{margin-top:10px}
 .pee-bot .tile{height:120px}
 @media(max-width:385px){.pee-bot .tile{padding:20px 16px}}
 .t-pee{cursor:pointer;background:linear-gradient(120deg,#0B8FAE,#2F5FD8,#6D4CE0)}
@@ -203,7 +204,7 @@ html.xmas #m-pee .seg button.on,html.xmas #m-pee .pf-ok{background:linear-gradie
 .ee-n{margin-top:10px;display:grid;gap:10px}.ee-n label{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:600;line-height:1.35}.ee-n span{flex:1;min-width:0}.ee-n input{width:138px;height:46px;flex:none;border:1px solid var(--line);background:var(--glass);color:var(--text);border-radius:12px;padding:0 10px;font-size:16px;text-align:right;outline:0;-webkit-appearance:none;appearance:none}
 `;document.head.appendChild(st);
   const a=document.createElement('div');a.innerHTML=`<div class="tile t-pee" onclick="PEE.open()"><div class="lrow"><div class="lab">PEE ${ic('briefcase')}</div><div class="delta" id="edelta"></div></div><div class="v" id="eval">0 €</div><div id="espk"></div></div>`;
-  /* ligne 1 : Disponible global + Courses · ligne 2 : Épargne + PEE (même taille) */
+  /* Disponible global, puis Courses en bandeau, puis Épargne + PEE (même taille) */
   const hero=document.querySelector('.hero'),top=document.createElement('div'),ms=document.createElement('span');top.className='pee-top';hero.before(top);top.append(hero,document.querySelector('.t-or'));
   const bot=document.querySelector('.bento');bot.classList.add('pee-bot');bot.append(a.firstElementChild);ms.id='ee-m';ms.setAttribute('aria-hidden','true');document.body.appendChild(ms);
   addEventListener('resize',PEE.fit);
